@@ -1,0 +1,62 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/vendor/autoload.php';
+
+use Lendable\Interview\Application\FeeCalculatorService;
+use Lendable\Interview\Domain\Enum\Term;
+use Lendable\Interview\Infrastructure\InMemoryFeeScheduleRepository;
+use Lendable\Interview\Domain\Service\RoundingPolicy;
+use Lendable\Interview\Util\MoneyFormatter;
+use Brick\Money\Money;
+
+try {
+    [$script, $amountString, $termString] = $argv + [null, null, null];
+
+    if ($amountString === null || $termString === null) {
+        fwrite(STDERR, "Usage: bin/calculate-fee <amount> <term>\n");
+        exit(1);
+    }
+
+    // Normalize and validate the amount (accepts "20,000.00" too)
+    $raw        = trim((string) $amountString);
+    $normalized = str_replace([',', ' '], '', $raw);
+
+    if (!preg_match('/^\d+(\.\d{1,2})?$/', $normalized)) {
+        fwrite(STDERR, "Invalid amount format. Use e.g. 20000.00\n");
+        exit(1);
+    }
+
+    // Use the normalized string here 
+    $amount = Money::of(amount: $normalized, currency: 'GBP');
+
+    // Range guard (spec range: 1,000 .. 20,000) just in case
+    if ($amount->isLessThan(Money::of('1000', 'GBP'))
+    || $amount->isGreaterThan(Money::of('20000', 'GBP'))) {
+        fwrite(STDERR, "Amount must be between 1,000.00 and 20,000.00\n");
+        exit(1);
+    }
+
+    $term = Term::fromInt((int) $termString); // or Term::from((int)$termString) with a ValueError catch
+
+    $service   = new FeeCalculatorService(
+        feeScheduleRepository: new InMemoryFeeScheduleRepository(),
+        roundingPolicy: new RoundingPolicy(),
+    );
+
+    $formatter = new MoneyFormatter();
+    $fee       = $service->calculate($amount, $term);
+
+    // Spec says “line feed (\n)”
+    echo $formatter->format($fee) . "\n";
+    exit(0);
+
+} catch (\InvalidArgumentException $e) {
+    fwrite(STDERR, $e->getMessage() . "\n");
+    exit(1);
+} catch (\Throwable $e) {
+    fwrite(STDERR, $e->getMessage() . "\n");
+    exit(1);
+}
