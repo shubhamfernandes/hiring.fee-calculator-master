@@ -32,7 +32,7 @@ It then:
 
 **Command:**
 ```bash
-bin/calculate-fee 11500.00 24
+php bin/calculate-fee 11500.00 24
 ```
 **Output:**
 ```
@@ -94,8 +94,8 @@ After finding the raw fee, the final fee is **rounded up** so that:
 **Example:**
 - Loan: **£11,001.00**
 - Raw fee: **£440.04**
-- Rounded fee: **£440.05**
-- Total = £11,441.05 → divisible by £5 ✅
+- Rounded fee: **£445.00**
+- Total = £11,445.00 → divisible by £5 ✅
 
 ---
 
@@ -103,20 +103,20 @@ After finding the raw fee, the final fee is **rounded up** so that:
 
 ### **1. Calculate a Fee**
 ```bash
-bin/calculate-fee <amount> <term>
+php bin/calculate-fee <amount> <term>
 ```
 
 **Examples:**
 ```bash
-bin/calculate-fee 11500.00 24   # Outputs 460.00
-bin/calculate-fee 19250.00 12   # Outputs 385.00
+php bin/calculate-fee 11500.00 24   # Outputs 460.00
+php bin/calculate-fee 19250.00 12   # Outputs 385.00
 ```
 
 ---
 
 ### **2. Handle Errors**
 ```bash
-bin/calculate-fee 999.00 12
+php bin/calculate-fee 999.00 12
 ```
 **Output:**
 ```
@@ -124,7 +124,7 @@ Amount must be between 1,000.00 and 20,000.00
 ```
 
 ```bash
-bin/calculate-fee 10000.00 18
+php bin/calculate-fee 10000.00 18
 ```
 **Output:**
 ```
@@ -149,7 +149,7 @@ Run with detailed output:
 
 ## **Testing Strategy**
 
-This project includes several types of tests to make sure the calculator is **correct and reliable**:
+This project includes several types of tests to make sure the calculator is **tested and reliable**:
 
 - **Golden tests**  
   Check the exact examples provided in the brief.
@@ -188,4 +188,4 @@ The solution is **designed for future changes**:
 - ✅ Tested thoroughly for accuracy and reliability  
 - ✅ Clean and extensible design  
 
-This project focuses on **correctness**, **clarity**, and **maintainability**.
+

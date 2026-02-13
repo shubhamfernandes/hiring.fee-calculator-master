@@ -82,14 +82,23 @@ final class FeeCalculatorService
      */
     private function interpolate(FeeBreakpoint $lower, FeeBreakpoint $upper, Money $loanAmount): Money
     {
+//         Lower Bracket: £1500 loan → £70 fee
+// Upper Bracket: £2000 loan → £100 fee
+// Your Loan: £1750
+
+        //2000 - 1500 = 500
         $amountDiff = $upper->amount()->getMinorAmount()->toInt() - $lower->amount()->getMinorAmount()->toInt();
+        //100 - 70 = 30
         $feeDiff    = $upper->fee()->getMinorAmount()->toInt()   - $lower->fee()->getMinorAmount()->toInt();
+        //1750 - 1500 = 250
         $loanDiff   = $loanAmount->getMinorAmount()->toInt()     - $lower->amount()->getMinorAmount()->toInt();
 
         // delta = ceil(feeDiff * loanDiff / amountDiff) with integers
+        //30 * 250 = 7500
         $numerator   = $feeDiff * $loanDiff;
+        //7500 / 500 = 15
         $deltaCeiled = intdiv($numerator + $amountDiff - 1, $amountDiff);
-
+        //70 + 15 = 85
         $minor = $lower->fee()->getMinorAmount()->toInt() + $deltaCeiled;
 
         return Money::ofMinor($minor, 'GBP');
